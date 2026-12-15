@@ -117,6 +117,15 @@ export default function App() {
                     <Download className="w-4 h-4" />
                     PDF Resume
                   </a>
+                  <a
+                    href={PROFILE.linkedin}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 text-sm font-medium text-zinc-700 hover:text-[#4338CA] transition-colors whitespace-nowrap shrink-0"
+                  >
+                    LinkedIn
+                    <ArrowUpRight className="w-4 h-4" />
+                  </a>
                 </div>
               </div>
 

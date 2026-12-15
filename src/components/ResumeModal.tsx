@@ -74,7 +74,15 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({ open, onClose }) => {
               {PROFILE.title} · {PROFILE.location}
             </p>
             <p className="mt-2 text-xs text-zinc-500">
-              {PROFILE.email} · {PROFILE.phone} · {PROFILE.linkedinLabel}
+              {PROFILE.email} · {PROFILE.phone} ·{' '}
+              <a
+                href={PROFILE.linkedin}
+                target="_blank"
+                rel="noreferrer"
+                className="text-[#4338CA] hover:underline"
+              >
+                {PROFILE.linkedinLabel}
+              </a>
             </p>
           </div>
 
