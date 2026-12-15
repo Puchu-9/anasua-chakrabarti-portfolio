@@ -27,7 +27,8 @@ export const InquirySection: React.FC<InquirySectionProps> = ({ nameInputRef }) 
   const [timeline, setTimeline] = useState(TIMELINES[0]);
   const [brief, setBrief] = useState('');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [submittedNotice, setSubmittedNotice] = useState(false);
+  const [submittedDraft, setSubmittedDraft] = useState<{ mailtoUrl: string; plainText: string } | null>(null);
+  const [copiedDraft, setCopiedDraft] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [savedInquiries, setSavedInquiries] = useState<SavedInquiry[]>([]);
 
@@ -89,13 +90,43 @@ export const InquirySection: React.FC<InquirySectionProps> = ({ nameInputRef }) 
       }),
     };
 
+    const subject = `Portfolio Inquiry: ${discipline} — ${trimmedName}`;
+    const body = [
+      'Hi Anasua,',
+      '',
+      trimmedBrief,
+      '',
+      '---',
+      `Name: ${trimmedName}`,
+      `Reply Email: ${trimmedEmail}`,
+      `Focus Area: ${discipline}`,
+      `Engagement Type: ${timeline}`,
+    ].join('\n');
+    const mailtoUrl = `mailto:${PROFILE.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
     persistInquiries([newEntry, ...savedInquiries].slice(0, 3));
     setName('');
     setEmail('');
     setBrief('');
     setErrorMessage(null);
-    setSubmittedNotice(true);
-    setTimeout(() => setSubmittedNotice(false), 5000);
+    setSubmittedDraft({
+      mailtoUrl,
+      plainText: `To: ${PROFILE.email}\nSubject: ${subject}\n\n${body}`,
+    });
+    setCopiedDraft(false);
+
+    window.location.href = mailtoUrl;
+  };
+
+  const handleCopyDraft = async () => {
+    if (!submittedDraft) return;
+    try {
+      await navigator.clipboard.writeText(submittedDraft.plainText);
+      setCopiedDraft(true);
+      setTimeout(() => setCopiedDraft(false), 2200);
+    } catch {
+      setCopiedDraft(false);
+    }
   };
 
   const handleRemoveInquiry = (id: string) => {
@@ -309,14 +340,46 @@ export const InquirySection: React.FC<InquirySectionProps> = ({ nameInputRef }) 
               </p>
             )}
 
-            {submittedNotice && (
-              <p role="status" className="text-xs font-medium text-[#4338CA]">
-                Message saved. For immediate follow-up, email {PROFILE.email}.
-              </p>
+            {submittedDraft && (
+              <div
+                role="status"
+                className="p-4 rounded-xl bg-white border border-zinc-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+              >
+                <p className="text-xs text-zinc-700 leading-relaxed">
+                  Email draft prepared for <span className="font-medium text-[#0A0A0B]">{PROFILE.email}</span>. If your mail app didn&apos;t open automatically, use the options on the right.
+                </p>
+                <div className="flex items-center gap-2 shrink-0">
+                  <a
+                    href={submittedDraft.mailtoUrl}
+                    className="px-3 py-1.5 text-xs font-medium rounded-md bg-[#4338CA] text-white hover:bg-[#3730A3] transition-colors whitespace-nowrap"
+                  >
+                    Open Email Draft
+                  </a>
+                  <button
+                    type="button"
+                    onClick={handleCopyDraft}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-md border border-zinc-200 text-zinc-700 hover:border-zinc-400 transition-colors cursor-pointer whitespace-nowrap"
+                  >
+                    {copiedDraft ? (
+                      <>
+                        <Check className="w-3.5 h-3.5 text-[#4338CA]" />
+                        Copied
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3.5 h-3.5" />
+                        Copy Message
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
             )}
 
-            <div className="flex items-center justify-between gap-4 pt-1">
-              <span className="text-xs text-zinc-500">Saved locally in your browser</span>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+              <span className="text-xs text-zinc-500">
+                Opens your email app pre-filled to {PROFILE.email}
+              </span>
               <button
                 type="submit"
                 className="px-6 py-3 text-sm font-medium text-white bg-[#0A0A0B] hover:bg-[#4338CA] rounded-lg transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer"
